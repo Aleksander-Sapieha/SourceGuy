@@ -1,4 +1,4 @@
-all: the_adventure brainfuck kraft JSSDD basic_games
+all: the_adventure brainfuck kraft JSSDD basic_games bfc
 
 the_adventure:
 	mkdir -p build/2026
@@ -21,6 +21,12 @@ kraft:
 JSSDD:
 	mkdir -p build/2026
 	cp src/2026/JSSDD.js build/2026/JSSDD.js
+
+bfc:
+	mkdir -p build/2026
+	nasm -f elf64 src/2026/bfc.asm -o build/2026/bfc.o
+	ld build/2026/bfc.o -o build/2026/bfc
+	rm build/2026/bfc.o
 
 clean:
 	rm -rf build
