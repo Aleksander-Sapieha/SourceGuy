@@ -10,6 +10,10 @@
 ;      Initial creation of the adventure game assembly program.
 ;
 
+%define CLEAR_SCREEN_LEN 9
+%define SYS_WRITE 1
+%define SYS_EXIT 60
+
 section .data
     ; Stats
     global health
@@ -63,28 +67,28 @@ section .text
 
 _start:
     ; Display the menu header
-    mov rax, 1          ; sys_write
+    mov rax, SYS_WRITE          ; sys_write
     mov rdi, 1          ; stdout
     mov rsi, menu_header
     mov rdx, menu_header_len
     syscall
 
     ; Display menu choice 1
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, menu_choice_1
     mov rdx, menu_choice_1_len
     syscall
 
     ; Display menu choice 2
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, menu_choice_2
     mov rdx, menu_choice_2_len
     syscall
 
     ; Display prompt message
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, prompt_message
     mov rdx, prompt_message_len
@@ -97,39 +101,39 @@ _start:
     cmp al, '1'
 
     ; Clear the screen before starting the game
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, clear_screen
-    mov rdx, 9
+    mov rdx, CLEAR_SCREEN_LEN
     syscall
 
     je start_game
     cmp al, '2'
     je exit_game
     ; Invalid choice
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, error_message
     mov rdx, error_message_len
     syscall
     ; Clear the screen before redisplaying the menu
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, clear_screen
-    mov rdx, 9
+    mov rdx, CLEAR_SCREEN_LEN
     syscall
     jmp _start
 
 start_game:
     ; Display stats header
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, stats_header
     mov rdx, stats_header_len
     syscall
 
     ; Display health stat
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, health_stat
     mov rdx, health_stat_len
@@ -138,7 +142,7 @@ start_game:
     call print_number
 
     ; Display hunger stat
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, hunger_stat
     mov rdx, hunger_stat_len
@@ -147,7 +151,7 @@ start_game:
     call print_number
 
     ; Display stamina stat
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, stamina_stat
     mov rdx, stamina_stat_len
@@ -155,27 +159,27 @@ start_game:
     movzx rax, byte [stamina]
     call print_number
 
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, choice_menu
     mov rdx, choice_menu_len
     syscall
     ; Display choice 1
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, choice_choice1
     mov rdx, choice_choice1_len
     syscall
 
     ; Display choice 2
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, choice_choice2
     mov rdx, choice_choice2_len
     syscall
 
     ; Display choice 3
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, choice_choice3
     mov rdx, choice_choice3_len
@@ -191,7 +195,7 @@ start_game:
     cmp al, '3'
     je exit_game
     ; Invalid choice
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, error_message
     mov rdx, error_message_len
@@ -201,13 +205,13 @@ start_game:
 
 eat:
     ; Clear the screen before displaying the eating message
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, clear_screen
-    mov rdx, 9
+    mov rdx, CLEAR_SCREEN_LEN
     syscall
 
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, eating_message
     mov rdx, eating_message_len
@@ -234,13 +238,13 @@ clamp_stats:
 
 sleep:
     ; Clear the screen before displaying the sleeping message
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, clear_screen
-    mov rdx, 9
+    mov rdx, CLEAR_SCREEN_LEN
     syscall
 
-    mov rax, 1
+    mov rax, SYS_WRITE
     mov rdi, 1
     mov rsi, sleeping_message
     mov rdx, sleeping_message_len
@@ -326,7 +330,7 @@ print_number:
     jmp .convert_loop
 
 .print:
-    mov rax, 1          ; sys_write
+    mov rax, SYS_WRITE  ; sys_write
     mov rdi, 1          ; stdout
     mov rdx, rcx
     syscall
@@ -339,6 +343,6 @@ print_number:
     ret
 
 exit_game:
-    mov rax, 60         ; sys_exit
+    mov rax, SYS_EXIT   ; sys_exit
     xor rdi, rdi
     syscall
