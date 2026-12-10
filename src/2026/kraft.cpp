@@ -2,6 +2,7 @@
 // Main entry point for the Kraft compiler, implemented in C++ with no standard library or other dependencies.
 // Author: Aleksander Sapieha
 // Contact: sourceguy68@gmail.com
+// Compiler: g++
 //
 //Edits:
 //  3rd december 2026 (Aleksander Sapieha)

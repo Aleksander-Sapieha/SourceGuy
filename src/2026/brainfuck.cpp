@@ -3,6 +3,7 @@
 // Provides low-level system call wrappers and basic I/O functions for the BrainFuck interpreter.
 // Author: Aleksander Sapieha
 // Contact: sourceguy68@gmail.com
+// Compiler: g++
 //
 //Edits:
 //  9th december 2026 (Aleksander Sapieha)

@@ -1,7 +1,8 @@
 // JSSDD.js
-// Main entry point for the JSSDD parser, implemented in JavaScript.
+// A library for parsing and handling SDD files, implemented in JavaScript.
 // Author: Aleksander Sapieha
 // Contact: sourceguy68@gmail.com
+// Interpreter: Node.js
 //
 //Edits:
 //  7th december 2026 (Aleksander Sapieha)
