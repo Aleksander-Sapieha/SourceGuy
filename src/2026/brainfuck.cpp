@@ -5,7 +5,7 @@
 // Contact: sourceguy68@gmail.com
 // Compiler: g++
 //
-//Edits:
+// Edits:
 //  9th december 2026 (Aleksander Sapieha)
 //      Initial creation of the BrainFuck interpreter.
 //
