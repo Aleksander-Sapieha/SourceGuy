@@ -7,6 +7,7 @@
 // Edits:
 //  10th december 2026 (Aleksander Sapieha)
 //      Initial creation of the basic games implementation.
+//      Included games: Tic Tac Toe, Hangman, and Guess A Number.
 //
 
 namespace syscalls{
