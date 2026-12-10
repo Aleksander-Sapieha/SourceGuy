@@ -3,17 +3,53 @@
 ; Author: Aleksander Sapieha
 ; Contact: sourceguy68@gmail.com
 ; Assembler: NASM
+; Architecture: x86-64 Linux
+;
 ; Edits:
 ;  10th december 2026 (Aleksander Sapieha)
 ;      Initial creation of the adventure game assembly program.
 ;
 
 section .data
-    menu_header db "=== The Adventure ===", 0
-    menu_choice_1 db "1. Start Game", 0
-    menu_choice_2 db "2. Exit", 0
-    prompt_message db "What will you do?", 0
-    error_message db "Invalid choice.", 0
+    ; Stats
+    global health
+    global hunger
+    global stamina
+    health db 100
+    hunger db 50
+    stamina db 50
+
+    ; Text messages
+    menu_header db "=== The Adventure ===", 10
+    menu_header_len equ $ - menu_header
+    menu_choice_1 db "1. Start Game", 10
+    menu_choice_1_len equ $ - menu_choice_1
+    menu_choice_2 db "2. Exit", 10
+    menu_choice_2_len equ $ - menu_choice_2
+    prompt_message db "What will you do?", 10
+    prompt_message_len equ $ - prompt_message
+    error_message db "Invalid choice.", 10
+    error_message_len equ $ - error_message
+    stats_header db "=== STATS ===", 10
+    stats_header_len equ $ - stats_header
+    health_stat db "Health: ", 10
+    health_stat_len equ $ - health_stat
+    hunger_stat db "Hunger: ", 10
+    hunger_stat_len equ $ - hunger_stat
+    stamina_stat db "Stamina: ", 10
+    stamina_stat_len equ $ - stamina_stat
+    choice_menu db "=== CHOOSE ===", 10
+    choice_menu_len equ $ - choice_menu
+    choice_choice1 db "1. Eat", 10
+    choice_choice1_len equ $ - choice_choice1
+    choice_choice2 db "2. Sleep", 10
+    choice_choice2_len equ $ - choice_choice2
+    choice_choice3 db "3. Exit", 10
+    choice_choice3_len equ $ - choice_choice3
+    eating_message db "You are eating.", 10
+    eating_message_len equ $ - eating_message
+    sleeping_message db "You are sleeping.", 10
+    sleeping_message_len equ $ - sleeping_message
 
 section .bss
     choice resb 1
@@ -26,39 +62,34 @@ _start:
     mov rax, 1          ; sys_write
     mov rdi, 1          ; stdout
     mov rsi, menu_header
-    mov rdx, 21         ; length of menu_header
+    mov rdx, menu_header_len
     syscall
 
     ; Display menu choice 1
     mov rax, 1
     mov rdi, 1
     mov rsi, menu_choice_1
-    mov rdx, 13         ; length of menu_choice_1
+    mov rdx, menu_choice_1_len
     syscall
 
     ; Display menu choice 2
     mov rax, 1
     mov rdi, 1
     mov rsi, menu_choice_2
-    mov rdx, 9          ; length of menu_choice_2
+    mov rdx, menu_choice_2_len
     syscall
 
     ; Display prompt message
     mov rax, 1
     mov rdi, 1
     mov rsi, prompt_message
-    mov rdx, 18         ; length of prompt_message
+    mov rdx, prompt_message_len
     syscall
 
-    ; Read user choice
-    mov rax, 0          ; sys_read
-    mov rdi, 0          ; stdin
-    mov rsi, choice
-    mov rdx, 1
-    syscall
+    call read_choice
+    jc exit_game
 
     ; Check user choice
-    mov al, [choice]
     cmp al, '1'
     je start_game
     cmp al, '2'
@@ -67,13 +98,174 @@ _start:
     mov rax, 1
     mov rdi, 1
     mov rsi, error_message
-    mov rdx, 15         ; length of error_message
+    mov rdx, error_message_len
     syscall
     jmp _start
 
 start_game:
-    ; Placeholder for starting the game
-    jmp _start
+
+    ; Display stats header
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, stats_header
+    mov rdx, stats_header_len
+    syscall
+
+    ; Display health stat
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, health_stat
+    mov rdx, health_stat_len
+    syscall
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, health
+    mov rdx, 1
+    syscall
+
+    ; Display hunger stat
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, hunger_stat
+    mov rdx, hunger_stat_len
+    syscall
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, hunger
+    mov rdx, 1
+    syscall
+
+    ; Display stamina stat
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, stamina_stat
+    mov rdx, stamina_stat_len
+    syscall
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, stamina
+    mov rdx, 1
+    syscall
+
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, choice_menu
+    mov rdx, choice_menu_len
+    syscall
+    ; Display choice 1
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, choice_choice1
+    mov rdx, choice_choice1_len
+    syscall
+
+    ; Display choice 2
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, choice_choice2
+    mov rdx, choice_choice2_len
+    syscall
+
+    ; Display choice 3
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, choice_choice3
+    mov rdx, choice_choice3_len
+    syscall
+
+    call read_choice
+    jc exit_game
+
+    cmp al, '1'
+    je eat
+    cmp al, '2'
+    je sleep
+    cmp al, '3'
+    je exit_game
+    ; Invalid choice
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, error_message
+    mov rdx, error_message_len
+    syscall
+
+    jmp start_game
+
+eat:
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, eating_message
+    mov rdx, eating_message_len
+    syscall
+
+    ; Increase hunger when eating
+    inc byte [hunger]
+    call clamp_stats
+
+    jmp start_game
+
+clamp_stats:
+    cmp byte [hunger], 100
+    jbe .done_hunger
+    mov byte [hunger], 100
+
+.done_hunger:
+    cmp byte [stamina], 100
+    jbe .done_stamina
+    mov byte [stamina], 100
+
+.done_stamina:
+    ret
+
+sleep:
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, sleeping_message
+    mov rdx, sleeping_message_len
+    syscall
+    ; Increase stamina when sleeping
+    inc byte [stamina]
+    call clamp_stats
+
+    jmp start_game
+
+read_choice:
+    xor r8d, r8d
+    xor r9d, r9d
+.read:
+    xor eax, eax        ; sys_read
+    xor edi, edi        ; stdin
+    mov rsi, choice
+    mov edx, 1
+    syscall
+    test rax, rax
+    jz .eof
+
+    mov al, [choice]
+    cmp al, 10
+    je .done
+    cmp al, 13
+    je .read
+    test r9b, r9b
+    jnz .invalid
+    mov r8b, al
+    mov r9b, 1
+    jmp .read
+
+.invalid:
+    xor r8d, r8d
+    jmp .read
+
+.done:
+    mov al, r8b
+    clc
+    ret
+
+.eof:
+    test r9b, r9b
+    jnz .done
+    stc
+    ret
 
 exit_game:
     mov rax, 60         ; sys_exit
