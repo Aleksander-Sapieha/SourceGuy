@@ -129,7 +129,7 @@ namespace basic_games {
         void show() {
             basic_io::print("1. Tic Tac Toe\n");
             basic_io::print("2. Hangman\n");
-            basic_io::print("3. Guess Words\n");
+            basic_io::print("3. Guess A Number\n");
             basic_io::print("4. Exit\n");
         } // void show
     }
