@@ -1,5 +1,5 @@
-; The Adventure.asm
-; An assembly program for the adventure game.
+; l_the_adventure.asm
+; An assembly program for a simple game, to learn assembly programming.
 ; Author: Aleksander Sapieha
 ; Contact: sourceguy68@gmail.com
 ; Assembler: NASM
@@ -51,8 +51,12 @@ section .data
     sleeping_message db "You are sleeping.", 10
     sleeping_message_len equ $ - sleeping_message
 
+    ; Other
+    clear_screen db 27, "[2J[H[2J", 0
+
 section .bss
     choice resb 1
+    stat_buffer resb 3  ; Buffer to hold up to 3 digits for a number 0-255
 
 section .text
     global _start
@@ -91,6 +95,14 @@ _start:
 
     ; Check user choice
     cmp al, '1'
+
+    ; Clear the screen before starting the game
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, clear_screen
+    mov rdx, 9
+    syscall
+
     je start_game
     cmp al, '2'
     je exit_game
@@ -100,10 +112,15 @@ _start:
     mov rsi, error_message
     mov rdx, error_message_len
     syscall
+    ; Clear the screen before redisplaying the menu
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, clear_screen
+    mov rdx, 9
+    syscall
     jmp _start
 
 start_game:
-
     ; Display stats header
     mov rax, 1
     mov rdi, 1
@@ -117,11 +134,8 @@ start_game:
     mov rsi, health_stat
     mov rdx, health_stat_len
     syscall
-    mov rax, 1
-    mov rdi, 1
-    mov rsi, health
-    mov rdx, 1
-    syscall
+    movzx rax, byte [health]
+    call print_number
 
     ; Display hunger stat
     mov rax, 1
@@ -129,11 +143,8 @@ start_game:
     mov rsi, hunger_stat
     mov rdx, hunger_stat_len
     syscall
-    mov rax, 1
-    mov rdi, 1
-    mov rsi, hunger
-    mov rdx, 1
-    syscall
+    movzx rax, byte [hunger]
+    call print_number
 
     ; Display stamina stat
     mov rax, 1
@@ -141,11 +152,8 @@ start_game:
     mov rsi, stamina_stat
     mov rdx, stamina_stat_len
     syscall
-    mov rax, 1
-    mov rdi, 1
-    mov rsi, stamina
-    mov rdx, 1
-    syscall
+    movzx rax, byte [stamina]
+    call print_number
 
     mov rax, 1
     mov rdi, 1
@@ -192,6 +200,13 @@ start_game:
     jmp start_game
 
 eat:
+    ; Clear the screen before displaying the eating message
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, clear_screen
+    mov rdx, 9
+    syscall
+
     mov rax, 1
     mov rdi, 1
     mov rsi, eating_message
@@ -218,6 +233,13 @@ clamp_stats:
     ret
 
 sleep:
+    ; Clear the screen before displaying the sleeping message
+    mov rax, 1
+    mov rdi, 1
+    mov rsi, clear_screen
+    mov rdx, 9
+    syscall
+
     mov rax, 1
     mov rdi, 1
     mov rsi, sleeping_message
@@ -265,6 +287,55 @@ read_choice:
     test r9b, r9b
     jnz .done
     stc
+    ret
+
+; Convert number in rax to ASCII and print it
+; Input: rax = number to print
+print_number:
+    push rax
+    push rdi
+    push rsi
+    push rdx
+    push rcx
+    
+    xor rcx, rcx        ; digit counter
+    mov rsi, stat_buffer + 2
+    mov byte [rsi], 10  ; newline at end
+    inc rcx
+    
+    ; Handle special case of 0
+    cmp rax, 0
+    jne .convert_loop
+    mov byte [rsi - 1], '0'
+    mov rsi, rsi - 1
+    inc rcx
+    jmp .print
+
+.convert_loop:
+    cmp rax, 0
+    je .print
+    
+    xor rdx, rdx
+    mov r8, 10
+    div r8              ; rax / 10, remainder in rdx
+    
+    add dl, '0'         ; convert digit to ASCII
+    dec rsi
+    mov [rsi], dl
+    inc rcx
+    jmp .convert_loop
+
+.print:
+    mov rax, 1          ; sys_write
+    mov rdi, 1          ; stdout
+    mov rdx, rcx
+    syscall
+    
+    pop rcx
+    pop rdx
+    pop rsi
+    pop rdi
+    pop rax
     ret
 
 exit_game:

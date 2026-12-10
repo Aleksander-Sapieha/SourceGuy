@@ -2,9 +2,9 @@ all: the_adventure brainfuck kraft JSSDD
 
 the_adventure:
 	mkdir -p build/2026
-	nasm -f elf64 src/2026/the_adventure.asm -o build/2026/the_adventure.o
-	ld build/2026/the_adventure.o -o build/2026/the_adventure
-	rm build/2026/the_adventure.o
+	nasm -f elf64 src/2026/l_the_adventure.asm -o build/2026/l_the_adventure.o
+	ld build/2026/l_the_adventure.o -o build/2026/l_the_adventure
+	rm build/2026/l_the_adventure.o
 
 brainfuck:
 	mkdir -p build/2026
